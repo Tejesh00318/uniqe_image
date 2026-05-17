@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain Ledger — Image Ownership Monitor</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #1e3a8a, #6b7280); min-height: 100vh; margin: 0; }
+        .navbar { background: linear-gradient(90deg, rgba(30,64,175,0.95), rgba(59,130,246,0.95)); padding: 1.2rem 2rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+        .nav-link { color: #fff; background: rgba(255,255,255,0.15); border-radius: 9999px; padding: 0.4rem 1.2rem; margin: 0 0.3rem; text-decoration: none; transition: all 0.2s; }
+        .block-card { background: white; border-radius: 1rem; padding: 1.25rem; margin-bottom: 1rem; box-shadow: 0 4px 15px rgba(0,0,0,0.15); border-left: 5px solid #3b82f6; }
+        .hash { font-family: monospace; font-size: 0.7rem; color: #6b7280; word-break: break-all; background: #f3f4f6; padding: 0.3rem 0.5rem; border-radius: 0.4rem; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <span class="text-white font-bold text-lg">🔐 Blockchain Ledger</span>
+        <div>
+            <a href="user-home.html" class="nav-link">← Back</a>
+        </div>
+    </nav>
+    <div class="max-w-3xl mx-auto px-4 py-10">
+        <div id="chain-status" class="mb-6 p-4 rounded-xl text-center font-semibold text-lg"></div>
+        <div id="chain-blocks">
+            <div class="text-center text-white text-lg">Loading blockchain...</div>
+        </div>
+    </div>
+    <script src="config.js"></script>
+    <script>
+        async function loadChain() {
+            const { ok, data } = await apiCall('/api/blockchain/');
+            const status = document.getElementById('chain-status');
+            status.textContent = data.is_valid ? '✅ ' + data.message : '⚠️ ' + data.message;
+            status.className = 'mb-6 p-4 rounded-xl text-center font-semibold text-lg ' + (data.is_valid ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800');
+
+            const container = document.getElementById('chain-blocks');
+            if (!data.chain || !data.chain.length) { container.innerHTML = '<div class="text-center text-white">No blocks yet.</div>'; return; }
+
+            container.innerHTML = data.chain.map(b => `
+                <div class="block-card">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-bold text-blue-700 text-lg">Block #${b.index}</span>
+                        <span class="text-gray-400 text-sm">${b.timestamp}</span>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-1"><b>Owner:</b> ${b.data.user}</p>
+                    ${b.data.image_url ? `<img src="${b.data.image_url}" class="w-24 h-24 object-cover rounded-lg mb-2">` : ''}
+                    <p class="text-xs text-gray-500 mb-1"><b>SHA256:</b></p>
+                    <div class="hash">${b.data.hashes.sha256}</div>
+                    <p class="text-xs text-gray-500 mt-2 mb-1"><b>Block Hash:</b></p>
+                    <div class="hash">${b.hash}</div>
+                    <p class="text-xs text-gray-500 mt-2 mb-1"><b>Previous Hash:</b></p>
+                    <div class="hash">${b.previous_hash}</div>
+                </div>`).join('');
+        }
+        loadChain();
+    </script>
+</body>
+</html>

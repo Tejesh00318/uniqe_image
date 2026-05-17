@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — Image Ownership Monitor</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #1e3a8a, #6b7280); min-height: 100vh; margin: 0; }
+        .navbar { background: linear-gradient(90deg, rgba(30,64,175,0.95), rgba(59,130,246,0.95)); padding: 1.2rem 2rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+        .nav-link { color: #fff; background: rgba(255,255,255,0.15); border-radius: 9999px; padding: 0.4rem 1.2rem; margin: 0 0.3rem; text-decoration: none; transition: all 0.2s; }
+        .nav-link:hover { background: rgba(255,255,255,0.3); transform: translateY(-2px); }
+        .card { background: rgba(255,255,255,0.97); border-radius: 1rem; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        input { width: 100%; padding: 0.5rem 0.75rem; border-radius: 0.5rem; background: #f3f4f6; border: 1px solid #d1d5db; font-size: 0.875rem; outline: none; }
+        input:focus { ring: 2px; border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.3); }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <span class="text-white font-bold text-lg">🔐 Image Ownership Monitor</span>
+        <div>
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="login.html" class="nav-link">User Login</a>
+            <a href="register.html" class="nav-link">Register</a>
+            <a href="admin-login.html" class="nav-link">Admin</a>
+        </div>
+    </nav>
+    <div class="flex justify-center items-center min-h-screen px-4 py-10">
+        <div class="card p-8 w-full max-w-md">
+            <h1 class="text-2xl font-bold mb-6 text-center text-gray-900">User Registration</h1>
+            <div id="error-msg" class="hidden mb-4 p-3 bg-red-100 text-red-700 rounded-lg text-sm"></div>
+            <div id="success-msg" class="hidden mb-4 p-3 bg-green-100 text-green-700 rounded-lg text-sm"></div>
+            <form id="register-form" class="grid grid-cols-2 gap-3">
+                <div><label class="block text-xs font-medium text-gray-700 mb-1">Full Name</label><input type="text" id="name" placeholder="Full Name" required></div>
+                <div><label class="block text-xs font-medium text-gray-700 mb-1">Login ID</label><input type="text" id="loginid" placeholder="Login ID" required></div>
+                <div><label class="block text-xs font-medium text-gray-700 mb-1">Password</label><input type="password" id="password" placeholder="Password" required></div>
+                <div><label class="block text-xs font-medium text-gray-700 mb-1">Mobile</label><input type="text" id="mobile" placeholder="Mobile" required></div>
+                <div class="col-span-2"><label class="block text-xs font-medium text-gray-700 mb-1">Email</label><input type="email" id="email" placeholder="Email" required></div>
+                <div><label class="block text-xs font-medium text-gray-700 mb-1">Locality</label><input type="text" id="locality" placeholder="Locality" required></div>
+                <div><label class="block text-xs font-medium text-gray-700 mb-1">City</label><input type="text" id="city" placeholder="City" required></div>
+                <div class="col-span-2"><label class="block text-xs font-medium text-gray-700 mb-1">Address</label><input type="text" id="address" placeholder="Full Address" required></div>
+                <div class="col-span-2"><label class="block text-xs font-medium text-gray-700 mb-1">State</label><input type="text" id="state" placeholder="State" required></div>
+                <div class="col-span-2">
+                    <button type="submit" id="reg-btn" class="w-full bg-gradient-to-r from-blue-600 to-blue-400 text-white py-2.5 rounded-lg font-semibold hover:from-blue-700 hover:to-blue-500 transition-all">Register</button>
+                </div>
+            </form>
+            <p class="mt-4 text-center text-sm text-gray-600">Already registered? <a href="login.html" class="text-blue-600 hover:underline">Login</a></p>
+        </div>
+    </div>
+    <script src="config.js"></script>
+    <script>
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('reg-btn');
+            btn.textContent = 'Registering...'; btn.disabled = true;
+            document.getElementById('error-msg').classList.add('hidden');
+            document.getElementById('success-msg').classList.add('hidden');
+
+            const { ok, data } = await apiCall('/api/register/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: document.getElementById('name').value,
+                    loginid: document.getElementById('loginid').value,
+                    password: document.getElementById('password').value,
+                    mobile: document.getElementById('mobile').value,
+                    email: document.getElementById('email').value,
+                    locality: document.getElementById('locality').value,
+                    address: document.getElementById('address').value,
+                    city: document.getElementById('city').value,
+                    state: document.getElementById('state').value,
+                })
+            });
+
+            if (ok) {
+                const s = document.getElementById('success-msg');
+                s.textContent = data.message; s.classList.remove('hidden');
+                document.getElementById('register-form').reset();
+            } else {
+                const er = document.getElementById('error-msg');
+                er.textContent = data.error || 'Registration failed'; er.classList.remove('hidden');
+            }
+            btn.textContent = 'Register'; btn.disabled = false;
+        });
+    </script>
+</body>
+</html>

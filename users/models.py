@@ -18,3 +18,27 @@ class UserRegistrationModel(models.Model):
 
     class Meta:
         db_table = 'UserRegistrations'
+
+
+class BlockchainBlock(models.Model):
+    index = models.IntegerField(unique=True)
+    timestamp = models.CharField(max_length=100)
+    data = models.JSONField()
+    previous_hash = models.CharField(max_length=256)
+    hash = models.CharField(max_length=256)
+
+    class Meta:
+        db_table = 'BlockchainBlocks'
+        ordering = ['index']
+
+    def __str__(self):
+        return f"Block {self.index}"
+
+    def to_dict(self):
+        return {
+            "index": self.index,
+            "timestamp": self.timestamp,
+            "data": self.data,
+            "previous_hash": self.previous_hash,
+            "hash": self.hash,
+        }

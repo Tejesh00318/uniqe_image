@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from django.contrib import messages
 from .forms import UserRegistrationForm
-from .models import UserRegistrationModel
+from .models import UserRegistrationModel, BlockchainBlock
 from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
 from django.utils import timezone
@@ -62,13 +62,6 @@ def UserHome(request):
 
 
 # =====================================================
-# BLOCKCHAIN CONFIG
-# =====================================================
-
-LEDGER_FILE = os.path.join(settings.BASE_DIR, 'users', 'blockchain.json')
-
-
-# =====================================================
 # HASH FUNCTIONS
 # =====================================================
 
@@ -99,44 +92,40 @@ def compute_hashes_from_file(uploaded_file):
 
 
 # =====================================================
-# BLOCKCHAIN FUNCTIONS
+# BLOCKCHAIN FUNCTIONS (Database-backed)
 # =====================================================
 
 def load_chain():
-    if not os.path.exists(LEDGER_FILE):
-        with open(LEDGER_FILE, 'w') as f:
-            json.dump([], f)
-
-    with open(LEDGER_FILE, 'r') as f:
-        try:
-            return json.load(f)
-        except json.JSONDecodeError:
-            return []
-
-
-def save_chain(chain):
-    with open(LEDGER_FILE, 'w') as f:
-        json.dump(chain, f, indent=4)
+    """Load all blockchain blocks from the database as a list of dicts."""
+    return [block.to_dict() for block in BlockchainBlock.objects.all().order_by('index')]
 
 
 def add_block(data):
-    chain = load_chain()
-    previous_hash = chain[-1]["hash"] if chain else "0"
+    """Add a new block to the blockchain in the database."""
+    last = BlockchainBlock.objects.order_by('-index').first()
+    previous_hash = last.hash if last else "0"
+    index = last.index + 1 if last else 0
 
-    block = {
-        "index": len(chain),
+    block_dict = {
+        "index": index,
         "timestamp": timezone.localtime().strftime("%d-%m-%Y %I:%M %p"),
         "data": data,
-        "previous_hash": previous_hash
+        "previous_hash": previous_hash,
     }
 
-    block["hash"] = hashlib.sha256(
-        json.dumps(block, sort_keys=True).encode()
+    block_dict["hash"] = hashlib.sha256(
+        json.dumps(block_dict, sort_keys=True).encode()
     ).hexdigest()
 
-    chain.append(block)
-    save_chain(chain)
-    return block
+    BlockchainBlock.objects.create(
+        index=block_dict["index"],
+        timestamp=block_dict["timestamp"],
+        data=block_dict["data"],
+        previous_hash=block_dict["previous_hash"],
+        hash=block_dict["hash"],
+    )
+
+    return block_dict
 
 
 # =====================================================
@@ -156,10 +145,10 @@ def verify_blockchain():
         ).hexdigest()
 
         if stored_hash != recalculated_hash:
-            return False, f"⚠ Block {i} has been modified!"
+            return False, f"Block {i} has been modified!"
 
         if i > 0 and block["previous_hash"] != chain[i - 1]["hash"]:
-            return False, f"⚠ Blockchain broken at block {i}!"
+            return False, f"Blockchain broken at block {i}!"
 
     return True, "Blockchain is secure."
 
@@ -242,29 +231,22 @@ def upload_page(request):
                 raise ValueError("Image and Title required")
 
             hashes = compute_hashes_from_file(image_file)
-
             is_duplicate, existing_block, duplicate_type = is_duplicate_image(hashes)
 
             if is_duplicate:
-                message = (
+                msg = (
                     "This exact image is already registered!"
                     if duplicate_type == "exact"
                     else "This image is visually similar to an existing registered image!"
                 )
-
                 return render(request, 'users/upload.html', {
-                    "error": message,
+                    "error": msg,
                     "owner": existing_block["data"]["user"],
                     "timestamp": existing_block["timestamp"]
                 })
 
             image_file.seek(0)
-
-            upload_result = cloudinary.uploader.upload(
-                image_file,
-                folder="watermarked_images"
-            )
-
+            upload_result = cloudinary.uploader.upload(image_file, folder="watermarked_images")
             image_url = upload_result["secure_url"]
 
             block = add_block({
@@ -287,7 +269,7 @@ def upload_page(request):
 
 
 # =====================================================
-# VERIFY PAGE (Now Shows Uploaded Image)
+# VERIFY PAGE
 # =====================================================
 
 @csrf_exempt
@@ -299,14 +281,9 @@ def extract_page(request):
                 raise ValueError("Please upload image")
 
             hashes = compute_hashes_from_file(image_file)
-
             image_file.seek(0)
 
-            upload_result = cloudinary.uploader.upload(
-                image_file,
-                folder="verified_images"
-            )
-
+            upload_result = cloudinary.uploader.upload(image_file, folder="verified_images")
             uploaded_image_url = upload_result["secure_url"]
 
             result, block, similarity = verify_image(hashes)

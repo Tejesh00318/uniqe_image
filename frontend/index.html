@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unique Image Identification & Ownership Monitoring</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #1e3a8a, #6b7280); min-height: 100vh; margin: 0; }
+        .navbar { background: linear-gradient(90deg, rgba(30,64,175,0.95), rgba(59,130,246,0.95)); backdrop-filter: blur(12px); padding: 1.2rem 2rem; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 10px rgba(0,0,0,0.3); position: sticky; top: 0; z-index: 100; }
+        .nav-link { color: #fff; background: rgba(255,255,255,0.15); border-radius: 9999px; padding: 0.4rem 1.2rem; margin: 0 0.3rem; font-size: 0.95rem; text-decoration: none; transition: all 0.2s; }
+        .nav-link:hover { background: rgba(255,255,255,0.3); transform: translateY(-2px); }
+        .card { background: rgba(255,255,255,0.97); border-radius: 1rem; box-shadow: 0 10px 30px rgba(0,0,0,0.3); transition: transform 0.3s, box-shadow 0.3s; }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 15px 40px rgba(0,0,0,0.4); }
+        @keyframes fadeIn { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+        .animate-fade { animation: fadeIn 0.7s ease-out forwards; }
+        #three-canvas { position: fixed; top:0; left:0; z-index:-1; opacity:0.4; }
+    </style>
+</head>
+<body>
+    <canvas id="three-canvas"></canvas>
+    <nav class="navbar">
+        <span class="text-white font-bold text-lg">🔐 Image Ownership Monitor</span>
+        <div>
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="login.html" class="nav-link">User Login</a>
+            <a href="register.html" class="nav-link">Register</a>
+            <a href="admin-login.html" class="nav-link">Admin</a>
+        </div>
+    </nav>
+
+    <div class="flex flex-col items-center justify-center min-h-screen px-4 py-20 gap-6">
+        <div class="card p-10 max-w-lg w-full animate-fade">
+            <h1 class="text-3xl font-bold mb-4 text-gray-900">Welcome to Image Ownership Monitoring</h1>
+            <p class="text-gray-600 mb-6">Our platform provides secure and efficient monitoring of unique image ownership using blockchain technology. Register or log in to manage your digital assets.</p>
+            <a href="register.html" class="inline-block bg-gradient-to-r from-blue-600 to-blue-400 text-white px-6 py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-blue-500 transition-all">Get Started</a>
+        </div>
+        <div class="card p-10 max-w-lg w-full animate-fade" style="animation-delay:0.2s">
+            <h2 class="text-2xl font-bold mb-4 text-gray-900">Why Choose Our Platform?</h2>
+            <p class="text-gray-600 mb-6">Leverage cutting-edge blockchain technology to track and protect your digital images. Transparent, secure, and easy to use for all creators.</p>
+            <a href="login.html" class="inline-block bg-gradient-to-r from-blue-600 to-blue-400 text-white px-6 py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-blue-500 transition-all">Log In to Explore</a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+    <script>
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('three-canvas'), alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        camera.position.z = 5;
+        const cube = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial({ color: 0x60a5fa, wireframe: true }));
+        scene.add(cube);
+        function animate() { requestAnimationFrame(animate); cube.rotation.x += 0.01; cube.rotation.y += 0.01; renderer.render(scene, camera); }
+        animate();
+        window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+    </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Login — Image Ownership Monitor</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #1e3a8a, #6b7280); min-height: 100vh; margin: 0; }
+        .navbar { background: linear-gradient(90deg, rgba(30,64,175,0.95), rgba(59,130,246,0.95)); padding: 1.2rem 2rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+        .nav-link { color: #fff; background: rgba(255,255,255,0.15); border-radius: 9999px; padding: 0.4rem 1.2rem; margin: 0 0.3rem; text-decoration: none; transition: all 0.2s; }
+        .nav-link:hover { background: rgba(255,255,255,0.3); transform: translateY(-2px); }
+        .card { background: rgba(255,255,255,0.97); border-radius: 1rem; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <span class="text-white font-bold text-lg">🔐 Image Ownership Monitor</span>
+        <div>
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="login.html" class="nav-link">User Login</a>
+            <a href="register.html" class="nav-link">Register</a>
+            <a href="admin-login.html" class="nav-link">Admin</a>
+        </div>
+    </nav>
+    <div class="flex justify-center items-center min-h-screen px-4">
+        <div class="card p-8 w-full max-w-sm">
+            <h2 class="text-2xl font-bold mb-6 text-center text-gray-900">User Login</h2>
+            <div id="error-msg" class="hidden mb-4 p-3 bg-red-100 text-red-700 rounded-lg text-sm"></div>
+            <form id="login-form">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Login ID</label>
+                    <input type="text" id="loginid" name="loginid" class="w-full p-2.5 rounded-lg bg-gray-100 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="Enter Login ID" required>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="password" name="password" class="w-full p-2.5 rounded-lg bg-gray-100 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="Enter Password" required>
+                </div>
+                <button type="submit" id="login-btn" class="w-full bg-gradient-to-r from-blue-600 to-blue-400 text-white py-2.5 rounded-lg font-semibold hover:from-blue-700 hover:to-blue-500 transition-all">Login</button>
+            </form>
+            <p class="mt-4 text-center text-sm text-gray-600">Don't have an account? <a href="register.html" class="text-blue-600 hover:underline">Register</a></p>
+        </div>
+    </div>
+    <script src="config.js"></script>
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('login-btn');
+            btn.textContent = 'Logging in...'; btn.disabled = true;
+            const errDiv = document.getElementById('error-msg');
+            errDiv.classList.add('hidden');
+
+            const { ok, data } = await apiCall('/api/login/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    loginid: document.getElementById('loginid').value,
+                    password: document.getElementById('password').value,
+                })
+            });
+
+            if (ok) {
+                localStorage.setItem('user', JSON.stringify(data.user));
+                window.location.href = 'user-home.html';
+            } else {
+                errDiv.textContent = data.error || 'Login failed';
+                errDiv.classList.remove('hidden');
+                btn.textContent = 'Login'; btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
