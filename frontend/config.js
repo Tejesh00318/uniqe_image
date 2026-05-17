@@ -1,7 +1,7 @@
 // =====================================================
-// CONFIG — Change this to your Render backend URL
+// CONFIG — Render Backend URL
 // =====================================================
-const API_BASE = "https://unique-image-blockchain.onrender.com";
+const API_BASE = "https://uniqe-image.onrender.com";
 
 // Helper to make API calls
 async function apiCall(endpoint, options = {}) {
