@@ -1,0 +1,54 @@
+{% extends 'users/userbase.html' %}
+{% block contents %}
+
+<!-- Intro Section -->
+<section id="intro" class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white py-16">
+    <div class="container mx-auto px-4 text-center">
+        <h3 class="text-3xl md:text-4xl font-bold tracking-tight">Welcome to Your Dashboard</h3>
+        <p class="mt-4 text-lg md:text-xl opacity-90">Manage your profile, train models, and explore your data with ease.</p>
+    </div>
+</section>
+
+<!-- Card Section -->
+<section class="features-section py-16 bg-gray-50">
+    <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <!-- Card 1 -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 transform hover:scale-105 transition-all duration-300">
+                <div class="text-4xl mb-4">👤</div>
+                <h4 class="text-xl font-semibold text-gray-800">User Profile</h4>
+                <p class="mt-2 text-gray-600">View and update your profile details, including name, email, and password.</p>
+                <a href="#" class="mt-4 inline-block text-blue-600 font-medium hover:text-blue-800">Explore Now &rarr;</a>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 transform hover:scale-105 transition-all duration-300">
+                <div class="text-4xl mb-4">📊</div>
+                <h4 class="text-xl font-semibold text-gray-800">Model Training</h4>
+                <p class="mt-2 text-gray-600">Train machine learning models with your datasets and monitor performance metrics.</p>
+                <a href="#" class="mt-4 inline-block text-blue-600 font-medium hover:text-blue-800">Start Training &rarr;</a>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 transform hover:scale-105 transition-all duration-300">
+                <div class="text-4xl mb-4">🔍</div>
+                <h4 class="text-xl font-semibold text-gray-800">Make Predictions</h4>
+                <p class="mt-2 text-gray-600">Use your trained models to generate accurate predictions from input data.</p>
+                <a href="#" class="mt-4 inline-block text-blue-600 font-medium hover:text-blue-800">Predict Now &rarr;</a>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 transform hover:scale-105 transition-all duration-300">
+                <div class="text-4xl mb-4">📁</div>
+                <h4 class="text-xl font-semibold text-gray-800">View Dataset</h4>
+                <p class="mt-2 text-gray-600">Upload and explore your datasets in an intuitive, user-friendly interface.</p>
+                <a href="#" class="mt-4 inline-block text-blue-600 font-medium hover:text-blue-800">View Data &rarr;</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Add Tailwind CSS CDN -->
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+
+{% endblock %}

@@ -1,0 +1,226 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unique image identification ownership monitoring</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e3a8a, #6b7280, #3b82f6, #60a5fa);
+            background-size: 200% 200%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            position: relative;
+        }
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .navbar {
+            background: linear-gradient(90deg, rgba(30, 64, 175, 0.95), rgba(59, 130, 246, 0.95));
+            backdrop-filter: blur(12px);
+            transition: all 0.3s ease;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .navbar-brand {
+            color: #ffffff !important;
+            font-size: 1.5rem;
+            font-weight: 700;
+            transition: color 0.3s ease, transform 0.2s ease;
+        }
+        .navbar-brand:hover {
+            color: #bfdbfe !important;
+            transform: scale(1.05);
+        }
+        .nav-link {
+            color: #ffffff !important;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 9999px;
+            padding: 0.5rem 1.5rem;
+            margin: 0 0.5rem;
+            font-size: 1rem;
+            transition: background 0.3s ease, transform 0.2s ease, color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: #bfdbfe !important;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+        .navbar-toggler {
+            border-color: #bfdbfe;
+            transition: transform 0.3s ease;
+        }
+        .navbar-toggler:hover {
+            transform: rotate(90deg);
+        }
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.4;
+        }
+        .navbar-nav {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+        }
+        .info-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 1rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            z-index: 10;
+            position: relative;
+            max-width: 90%;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+        .info-card:hover {
+            transform: perspective(1000px) rotateX(2deg) rotateY(2deg);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+        }
+        .info-card h2 {
+            color: #1f2937;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+        .info-card p {
+            color: #4b5563;
+            line-height: 1.6;
+        }
+        .info-card a {
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+        .info-card a:hover {
+            background: linear-gradient(90deg, #2563eb, #3b82f6);
+            transform: translateY(-2px);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        tr {
+            transition: background 0.2s ease;
+        }
+        tr:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- 3D Animation Canvas -->
+    <canvas id="three-canvas"></canvas>
+
+    <!-- Navbar -->
+    <nav class="navbar fixed-top navbar-expand-lg">
+        <a class="navbar-brand" href="#">Unique image identification ownership monitoring</a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'UserHome' %}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'upload_page' %}">Upload Page</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'extract_page' %}">Extract Page</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'view_chain' %}">View Chain</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'index' %}">Logout</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    {% block contents %}
+    <div class="flex flex-col justify-center items-center min-h-screen px-4 gap-6">
+        <!-- Primary Information Card -->
+        <div class="info-card p-10 rounded-lg max-w-lg w-full">
+            <h2 class="text-3xl font-bold mb-6 text-center text-gray-900">Welcome to Your User Dashboard</h2>
+            <p class="text-lg mb-6 text-gray-600">
+                Manage your digital assets with ease. Upload images, extract ownership details, or view your ownership chain using our secure platform.
+            </p>
+            <div class="flex justify-center">
+                <a href="{% url 'upload_page' %}" class="bg-gradient-to-r from-blue-600 to-blue-500 text-white px-6 py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-blue-600 hover:transform hover:-translate-y-1 hover:shadow-lg transition-all">Start Uploading</a>
+            </div>
+        </div>
+        <!-- Secondary Information Card -->
+        <div class="info-card p-10 rounded-lg max-w-lg w-full">
+            <h2 class="text-3xl font-bold mb-6 text-center text-gray-900">Explore Your Ownership Chain</h2>
+            <p class="text-lg mb-6 text-gray-600">
+                Track the history and ownership of your images with our advanced blockchain-based technology. Ensure the integrity of your digital assets.
+            </p>
+            <div class="flex justify-center">
+                <a href="{% url 'view_chain' %}" class="bg-gradient-to-r from-blue-600 to-blue-500 text-white px-6 py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-blue-600 hover:transform hover:-translate-y-1 hover:shadow-lg transition-all">View Chain</a>
+            </div>
+        </div>
+    </div>
+    {% endblock %}
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.6.0/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+    <script>
+        // Three.js 3D Animation with Multiple Shapes
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('three-canvas'), alpha: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        camera.position.z = 6;
+
+        // Add multiple shapes
+        const shapes = [];
+        const geometries = [
+            new THREE.BoxGeometry(0.8, 0.8, 0.8),
+            new THREE.SphereGeometry(0.5, 32, 32),
+            new THREE.TorusGeometry(0.4, 0.2, 16, 100)
+        ];
+        const material = new THREE.MeshBasicMaterial({ color: 0x60a5fa, wireframe: true });
+
+        for (let i = 0; i < 3; i++) {
+            const shape = new THREE.Mesh(geometries[i], material);
+            shape.position.set((i - 1) * 1.5, 0, 0);
+            scene.add(shape);
+            shapes.push(shape);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            shapes.forEach((shape, index) => {
+                shape.rotation.x += 0.01 * (index + 1);
+                shape.rotation.y += 0.01 * (index + 1);
+                // Slight color shift
+                material.color.setHSL((Date.now() * 0.0001 + index * 0.1) % 1, 0.5, 0.5);
+            });
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>

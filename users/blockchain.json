@@ -1,0 +1,17 @@
+[
+    {
+        "index": 0,
+        "timestamp": "18-04-2026 10:14 PM",
+        "data": {
+            "user": "image1",
+            "hashes": {
+                "sha256": "a02f428be8d4ba83e29bda58547f745b7a00c6f91d10b9d9cc09b5a1e638519a",
+                "phash": "9a13e606adcbb0b5",
+                "dhash": "ed7d99f97a5d6996"
+            },
+            "image_url": "https://res.cloudinary.com/dmfafwyhm/image/upload/v1776530649/watermarked_images/qpgcpxrjdkzrgphyqj1z.tiff"
+        },
+        "previous_hash": "0",
+        "hash": "6d62d63e3bf71a53bf69dc871ad8bedf7196d11bf2b001dd6a8476691ef80e6d"
+    }
+]

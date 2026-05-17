@@ -1,0 +1,54 @@
+{% extends 'admins/adminbase.html' %}
+{% load static %}
+{% block contents %}
+<style>
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .info-card {
+        animation: fadeIn 0.8s ease-out forwards;
+    }
+</style>
+<div class="flex justify-center items-center min-h-screen px-4">
+    <div class="info-card p-10 rounded-lg max-w-4xl w-full">
+        <h2 class="text-3xl font-bold mb-6 text-center text-gray-900">View Registered User Details</h2>
+        <div class="overflow-x-auto">
+            <table class="w-full border-collapse bg-white text-gray-800 text-sm">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="p-3 text-left font-semibold text-brown-700">S.No</th>
+                        <th class="p-3 text-left font-semibold text-brown-700">Name</th>
+                        <th class="p-3 text-left font-semibold text-brown-700">Login ID</th>
+                        <th class="p-3 text-left font-semibold text-brown-700">Mobile</th>
+                        <th class="p-3 text-left font-semibold text-brown-700">Email</th>
+                        <th class="p-3 text-left font-semibold text-brown-700">Locality</th>
+                        <th class="p-3 text-left font-semibold text-brown-700">Status</th>
+                        <th class="p-3 text-left font-semibold text-brown-700">Activate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in data %}
+                    <tr class="border-b">
+                        <td class="p-3">{{ forloop.counter }}</td>
+                        <td class="p-3">{{ i.name }}</td>
+                        <td class="p-3">{{ i.loginid }}</td>
+                        <td class="p-3">{{ i.mobile }}</td>
+                        <td class="p-3">{{ i.email }}</td>
+                        <td class="p-3">{{ i.locality }}</td>
+                        <td class="p-3">{{ i.status }}</td>
+                        {% if i.status == 'waiting' %}
+                        <td class="p-3">
+                            <a href="/ActivaUsers/?uid={{ i.id }}" class="text-blue-600 hover:text-blue-800 hover:underline">Activate</a>
+                        </td>
+                        {% else %}
+                        <td class="p-3 text-gray-600">Activated</td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

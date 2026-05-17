@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Blockchain Ledger</title>
+</head>
+<body>
+
+    <h2>Blockchain Ledger</h2>
+
+    <!-- Blockchain Status Message -->
+    {% if is_valid %}
+        <h3 style="color:green;">{{ message }}</h3>
+    {% else %}
+        <h3 style="color:red;">{{ message }}</h3>
+    {% endif %}
+
+    <hr>
+
+    <!-- Display Blocks -->
+    {% for block in chain %}
+        <div style="border:1px solid black; padding:15px; margin-bottom:20px;">
+            
+            <p><strong>Block Index:</strong> {{ block.index }}</p>
+            <p><strong>Timestamp:</strong> {{ block.timestamp }}</p>
+            <p><strong>User:</strong> {{ block.data.user }}</p>
+            
+            <p><strong>Image:</strong></p>
+            <img src="{{ block.data.image }}" width="200">
+
+            <p><strong>SHA256:</strong> {{ block.data.hashes.sha256 }}</p>
+            <p><strong>pHash:</strong> {{ block.data.hashes.phash }}</p>
+            <p><strong>dHash:</strong> {{ block.data.hashes.dhash }}</p>
+
+            <p><strong>Previous Hash:</strong> {{ block.previous_hash }}</p>
+            <p><strong>Block Hash:</strong> {{ block.hash }}</p>
+
+        </div>
+    {% empty %}
+        <p>No blocks available.</p>
+    {% endfor %}
+
+</body>
+</html>

@@ -1,0 +1,180 @@
+{% extends 'users/userbase.html' %}
+{% load static %}
+{% block contents %}
+
+<style>
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .info-card {
+        animation: fadeIn 0.6s ease-out forwards;
+    }
+
+    .image-preview {
+        max-height: 250px;
+        object-fit: contain;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        margin-top: 10px;
+    }
+</style>
+
+
+
+<div class="flex justify-center items-center min-h-screen px-4" style="padding-top: 80px;">
+    <div class="info-card p-6 rounded-lg max-w-xl w-full bg-white shadow-lg">
+
+        <h2 class="text-2xl font-bold mb-6 text-center text-gray-900">
+            Verify Image Ownership
+        </h2>
+
+        <!-- ================= Upload Form ================= -->
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="mb-4">
+                <input type="file"
+                       name="image"
+                       id="imageInput"
+                       accept="image/*"
+                       required
+                       class="w-full p-3 rounded-lg bg-gray-100 border border-gray-300 focus:ring-2 focus:ring-green-500 text-sm"
+                       onchange="if(this.files && this.files[0]) {
+                           var reader = new FileReader();
+                           reader.onload = function(e) {
+                               document.getElementById('imagePreview').src = e.target.result;
+                               document.getElementById('imagePreviewContainer').style.display = 'block';
+                           };
+                           reader.readAsDataURL(this.files[0]);
+                       } else {
+                           document.getElementById('imagePreviewContainer').style.display = 'none';
+                           document.getElementById('imagePreview').src = '';
+                       }">
+                <p class="text-xs text-gray-500 mt-1">Select an image to verify</p>
+            </div>
+
+            <!-- Image Preview Before Upload -->
+            <div id="imagePreviewContainer" class="mb-4" style="display: none;">
+                <p class="text-sm font-semibold text-gray-700 mb-2">Image Preview:</p>
+                <div class="flex justify-center">
+                    <img id="imagePreview" 
+                         class="max-w-full h-auto rounded-lg border shadow-lg" 
+                         style="max-height: 250px; object-fit: contain;">
+                </div>
+            </div>
+
+            <div class="flex justify-center">
+                <button type="submit"
+                        class="w-full bg-gradient-to-r from-green-600 to-green-500 text-white px-4 py-2 rounded-lg font-semibold hover:shadow-lg transition-all text-sm">
+                    Verify Image
+                </button>
+            </div>
+        </form>
+
+        <!-- ================= UPLOADED IMAGE PREVIEW ================= -->
+
+        {% if uploaded_image_url %}
+        <div class="mt-6 text-center">
+            <h4 class="font-semibold text-gray-700">Uploaded Image</h4>
+            <img src="{{ uploaded_image_url }}" class="image-preview mx-auto">
+        </div>
+        {% endif %}
+
+        <!-- ================= RESULT SECTION ================= -->
+
+        {% if status %}
+
+        <div class="mt-8 p-6 rounded-lg shadow text-center
+            {% if status == 'exact' %} bg-green-100
+            {% elif status == 'similar' %} bg-yellow-100
+            {% else %} bg-red-100 {% endif %}">
+
+            <!-- STATUS TITLE -->
+            {% if status == "exact" %}
+                <h3 class="text-green-700 font-bold text-lg">
+                    ✅ Exact Image Found in Blockchain
+                </h3>
+            {% elif status == "similar" %}
+                <h3 class="text-yellow-700 font-bold text-lg">
+                    ⚠ Modified Image Detected
+                </h3>
+            {% else %}
+                <h3 class="text-red-700 font-bold text-lg">
+                    ❌ Image Not Found
+                </h3>
+            {% endif %}
+
+            {% if status == "exact" or status == "similar" %}
+
+                <div class="mt-4 text-sm text-gray-800 text-left">
+
+                    <div class="mb-2">
+                        <strong>Owner:</strong>
+                        <span class="text-gray-700">{{ owner }}</span>
+                    </div>
+
+                    <div class="mb-2">
+                        <strong>Timestamp:</strong>
+                        <span class="text-gray-700">{{ timestamp }}</span>
+                    </div>
+
+                    <div class="mb-2">
+                        <strong>Similarity:</strong>
+                        <span class="text-gray-700">{{ similarity }}%</span>
+                    </div>
+
+                    <div class="mb-2 break-all text-xs">
+                        <strong>SHA256:</strong>
+                        <span class="text-gray-600">{{ sha256 }}</span>
+                    </div>
+
+                    {% if phash %}
+                    <div class="mb-2 break-all text-xs">
+                        <strong>pHash:</strong>
+                        <span class="text-gray-600">{{ phash }}</span>
+                    </div>
+                    {% endif %}
+
+                    {% if dhash %}
+                    <div class="mb-2 break-all text-xs">
+                        <strong>dHash:</strong>
+                        <span class="text-gray-600">{{ dhash }}</span>
+                    </div>
+                    {% endif %}
+
+                </div>
+
+                {% if status == "similar" %}
+                <p class="mt-3 text-yellow-800 text-sm">
+                    This image is visually similar to a registered image,
+                    but it may have been resized, compressed, or slightly modified.
+                </p>
+                {% endif %}
+
+            {% else %}
+
+                <p class="mt-3 text-sm text-gray-800">
+                    This image is not registered in the blockchain.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+        <!-- ================= ERROR ================= -->
+
+        {% if error %}
+        <div class="mt-6 text-center">
+            <p class="text-red-600 text-sm font-semibold">{{ error }}</p>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

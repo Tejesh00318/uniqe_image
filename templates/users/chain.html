@@ -1,0 +1,47 @@
+{% extends 'users/userbase.html' %}
+{% block contents %}
+{% load static %}
+
+<style>
+  .container { max-width: 800px; margin: auto; padding: 40px; }
+  .block {
+    background: #fff; margin: 20px 0; padding: 20px;
+    border-left: 5px solid #059669;
+    box-shadow: 0 0 10px rgba(0,0,0,0.15); border-radius: 8px;
+  }
+  h2 { text-align: center; color: #1f2937; }
+  p { font-size: 14px; color: #333; margin: 5px 0; }
+  .hash { word-wrap: break-word; color: #555; }
+  .valid { color: #01230b; text-align:center; font-weight:bold; font-size: 16px; }
+  .invalid { color: #dc2626; text-align:center; font-weight:bold; font-size: 16px; }
+</style>
+
+<div class="container">
+  <h2>Blockchain Ledger</h2>
+
+  <!-- ✅ Blockchain Verification Message -->
+  {% if is_valid %}
+      <p class="valid">{{ message }}</p>
+  {% else %}
+      <p class="invalid">{{ message }}</p>
+  {% endif %}
+
+  <!-- Display Blocks -->
+  {% for block in chain %}
+    <div class="block">
+      <p><strong>Block #{{ block.index }}</strong></p>
+      <p><strong>Image Title:</strong> {{ block.data.user }}</p>
+      <p><strong>Timestamp:</strong> {{ block.timestamp }}</p>
+      <p><strong>pHash:</strong> {{ block.data.hashes.phash }}</p>
+      <p><strong>dHash:</strong> {{ block.data.hashes.dhash }}</p>
+      <p><strong>SHA256:</strong> {{ block.data.hashes.sha256 }}</p>
+      <p class="hash"><strong>Block Hash:</strong> {{ block.hash }}</p>
+      <p class="hash"><strong>Previous Hash:</strong> {{ block.previous_hash }}</p>
+    </div>
+  {% empty %}
+    <p>No blocks found.</p>
+  {% endfor %}
+
+</div>
+
+{% endblock %}

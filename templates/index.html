@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block contents %}
+<style>
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .info-card {
+        animation: fadeIn 0.8s ease-out forwards;
+    }
+</style>
+<div class="flex justify-center items-center min-h-screen px-4">
+    <div class="info-card p-6 rounded-lg w-[280px] bg-white shadow-lg">
+        <h2 class="text-xl font-bold mb-4 text-center text-gray-900">Image Ownership System</h2>
+        <p class="text-sm mb-3 text-gray-700">
+            This project provides a secure platform for uniquely identifying and verifying image ownership using modern ML techniques.
+        </p>
+        <p class="text-sm mb-3 text-gray-700">
+            Users can register, upload images, and monitor ownership violations. Admins can review claims and ensure authenticity.
+        </p>
+        <p class="text-sm mb-4 text-gray-700">
+            Designed for photographers, digital creators, and organizations to protect content and reduce digital theft.
+        </p>
+        <div class="flex justify-center">
+            <a href="{% url 'UserRegisterForm' %}" class="bg-gradient-to-r from-blue-600 to-blue-500 text-white px-4 py-2 rounded-md font-medium hover:from-blue-700 hover:to-blue-600 hover:transform hover:-translate-y-1 hover:shadow-lg transition-all">
+                Get Started
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

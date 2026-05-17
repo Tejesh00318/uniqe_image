@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block contents %}
+
+<!-- Slightly increased card size and padding -->
+<style>
+  .info-card {
+    max-width: 360px !important; /* Increased from 300px */
+    padding: 1.5rem !important;  /* Increased padding */
+  }
+</style>
+
+<div class="flex justify-center items-center min-h-screen px-4">
+    <div class="info-card p-4 rounded-lg max-w-xs w-full bg-white bg-opacity-95">
+        <h2 class="text-xl font-bold mb-2 text-center text-gray-900">User Login</h2>
+        <form action="{% url 'UserLoginCheck' %}" method="POST">
+            {% csrf_token %}
+            <div class="mb-2 relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-2">
+                    <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                    </svg>
+                </span>
+                <input type="text" class="w-full pl-8 p-1.5 rounded-lg bg-gray-100 text-gray-800 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-all" name="loginid" placeholder="Login ID" required>
+            </div>
+            <div class="mb-3 relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-2">
+                    <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c1.104 0 2-.896 2-2s-.896-2-2-2-2 .896-2 2 .896 2 2 2zm0 2c-2.761 0-5 2.239-5 5h10c0-2.761-2.239-5-5-5z"></path>
+                    </svg>
+                </span>
+                <input type="password" class="w-full pl-8 p-1.5 rounded-lg bg-gray-100 text-gray-800 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-all" name="pswd" placeholder="Password" required>
+            </div>
+            <div class="flex justify-center gap-2">
+                <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-blue-500 text-white px-3 py-1.5 rounded-lg font-semibold hover:from-blue-700 hover:to-blue-600 hover:transform hover:-translate-y-1 hover:shadow-lg transition-all text-sm">Login</button>
+            </div>
+            {% if messages %}
+            <div class="mt-2 text-center">
+                {% for message in messages %}
+                <p class="text-red-600 text-sm">{{ message }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+{% endblock %}

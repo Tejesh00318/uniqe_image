@@ -1,0 +1,32 @@
+{% extends 'users/userbase.html' %}
+{% block contents %}
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Success</title>
+  <style>
+    body { font-family: Arial; background: #e8f0fe; padding: 40px; }
+    .container { background: #fff; padding: 20px; max-width: 600px; margin: auto; border-radius: 8px; box-shadow: 0 0 10px #ccc; }
+    h2 { color: green; text-align: center; }
+    img { max-width: 100%; height: auto; margin-top: 10px; }
+    p { font-size: 14px; color: #333; }
+    a { display: inline-block; margin-top: 20px; text-align: center; width: 100%; background: #007bff; color: white; padding: 10px; border-radius: 4px; text-decoration: none; }
+    a:hover { background: #0056b3; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Upload Successful!</h2>
+    <p><strong>Image Title:</strong> {{ user }}</p>
+    <p><strong>pHash:</strong> {{ hashes.phash }}</p>
+    <p><strong>dHash:</strong> {{ hashes.dhash }}</p>
+    <p><strong>SHA-256:</strong> {{ hashes.sha256 }}</p>
+    <p><strong>Blockchain Hash:</strong> {{ block.hash }}</p>
+    <p><strong>Watermarked Image:</strong></p>
+    <img src="/media/{{ image_url }}" alt="Watermarked Image">
+    <a href="{% url 'upload_page' %}">Upload Another</a>
+  </div>
+</body>
+</html>
+{% endblock %}
